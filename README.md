@@ -17,12 +17,37 @@ Du kannst einen kurzen Link erstellen (z.B. `http://shorter.asindex.org/abc123`)
    - `.htaccess`
    - `schema.sql`
    - `config.example.php` (als Vorlage)
-2. In phpMyAdmin eine Datenbank auswählen und `schema.sql` importieren.
+2. In phpMyAdmin eine Datenbank erstellen (oder auswählen) und `schema.sql` importieren.
 3. `config.example.php` kopieren zu `config.php` und Werte anpassen:
    - `db_host`, `db_name`, `db_user`, `db_pass`
    - `site_url` (z.B. `http://shorter.asindex.org`)
    - `site_host` (z.B. `shorter.asindex.org`)
 4. Seite öffnen und testen.
+
+## SQL Import (phpMyAdmin)
+
+1. phpMyAdmin öffnen
+2. Deine Datenbank auswählen
+3. Tab **SQL** öffnen
+4. Inhalt von `schema.sql` einfügen und ausführen
+
+Das ist der wichtige Teil (Tabelle `links`):
+
+```sql
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `links` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `link` varchar(2048) NOT NULL,
+  `code` varchar(16) NOT NULL,
+  `short_link` varchar(512) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_code` (`code`),
+  UNIQUE KEY `uq_link` (`link`(191)),
+  KEY `idx_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
 
 ## Datenbank
 
@@ -40,9 +65,11 @@ Wenn du **HTTP 500** bekommst:
 
 ## Zukunftsplan
 
-- **Universal Links (Edit‑UI)**: Ziel‑URL für einen bestehenden Code im Browser ändern
+- **Benutzer‑Konten**: Nutzer kann sich registrieren und einloggen
+- **Meine Links**: Nutzer sieht seine eigenen Links und kann sie verwalten
+- **Ziel ändern (DOI‑Style)**: Wenn die Ziel‑URL kaputt ist, kann der Nutzer das Ziel später auf eine neue URL ändern, aber der kurze Link bleibt gleich
 - **Eigene Codes**: Nutzer kann seinen Code selber wählen (z.B. `/mein-link`)
 - **Analytics**: Klick‑Zähler und Datum der Klicks
-- **Admin‑Login** für Verwaltung
-- **API** (optional) für Apps/Tools
+- **Admin‑Bereich**: Verwaltung, Missbrauch‑Schutz, Blockliste
+- **API** (optional): Links per API erstellen/ändern
 
